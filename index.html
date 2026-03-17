@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Codebeautify.org Text to HTML Converter</title>
+	</head>
+	<body>
+		<p>
+			<!DOCTYPE html>
+			<html lang="es">
+				<head>
+					<meta charset="UTF-8">
+						<meta name="viewport" content="width=device-width, initial-scale=1.0">
+							<title>Progreso de Ventas en Vivo 📈</title>
+							<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+							<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+							<style> 
+        :root { --primary: #2563eb; --success: #16a34a; --warning: #ca8a04; --diezmo: #8b5cf6; --bg: #f1f5f9; --dark: #1e293b; } 
+         
+        body {  
+            font-family: 'Segoe UI', sans-serif;  
+            background-color: var(--bg); 
+            background-size: cover; 
+            background-position: center; 
+            background-attachment: fixed; 
+            margin: 0; padding: 15px; padding-bottom: 80px; min-height: 100vh; 
+        } 
+ 
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(241, 245, 249, 0.85); z-index: -1; } 
+ 
+        .card { background: white; padding: 20px; border-radius: 25px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); margin-bottom: 20px; } 
+        h1, h2 { text-align: center; color: var(--dark); margin-top: 0; } 
+         
+        .float-btns { position: absolute; top: 15px; right: 15px; display: flex; gap: 10px; } 
+        .btn-circle { background: white; border-radius: 50%; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); cursor: pointer; font-size: 1.2rem; border: none; } 
+ 
+        label { display: block; margin: 10px 0 5px; font-weight: bold; color: #475569; } 
+        input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; box-sizing: border-box; font-size: 16px; margin-bottom: 5px; } 
+         
+        button { width: 100%; padding: 15px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; } 
+        .btn-add { background: var(--primary); color: white; margin-top: 15px; } 
+        .btn-close { background: var(--success); color: white; margin-top: 15px; } 
+        .btn-daily { background: var(--dark); color: white; margin-top: 10px; } 
+         
+        .historial { margin-top: 20px; max-height: 350px; overflow-y: auto; padding: 5px; } 
+        .dia-separador { background: #e2e8f0; color: var(--dark); padding: 8px 15px; border-radius: 10px; font-size: 0.85rem; font-weight: 800; margin-top: 15px; margin-bottom: 10px; text-transform: uppercase; } 
+         
+        .item-mov { background: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--primary); margin-bottom: 8px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); } 
+        .info-venta { display: flex; flex-direction: column; } 
+        .hora-texto { font-size: 0.7rem; color: #94a3b8; font-weight: bold; } 
+        .monto-pos { color: var(--success); font-weight: bold; font-size: 1.1rem; } 
+ 
+        #app-grafica, #app-cierre { display: none; } 
+ 
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); } 
+        .modal-content { background: white; margin: 15% auto; padding: 25px; border-radius: 25px; width: 85%; max-width: 400px; text-align: center; } 
+         
+        .grid-resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; } 
+        .box { padding: 15px; border-radius: 15px; text-align: center; color: white; font-weight: bold; } 
+        .cap { background: #64748b; } .gan { background: var(--success); } 
+        .aho { background: var(--warning); } .per { background: #ec4899; } 
+        .diez { background: var(--diezmo); } 
+    </style>
+						</head>
+						<body>
+							<div class="overlay" id="filtro"></div>
+							<div class="float-btns">
+								<button class="btn-circle" onclick="verGrafica()">📊</button>
+								<button class="btn-circle" onclick="document.getElementById('inputFondo').click()">⚙️</button>
+							</div>
+							<input type="file" id="inputFondo" accept="image/*" style="display: none;" onchange="cambiarFondo(event)">
+								<div id="app-registro">
+									<div class="card">
+										<h1>Nueva Venta 💰</h1>
+										<label>Total Vendido</label>
+										<input type="number" id="montoVenta" placeholder="L 0.00">
+											<label>Costo (Capital)</label>
+											<input type="number" id="costoVenta" placeholder="L 0.00">
+												<label>Nota</label>
+												<input type="text" id="notaVenta" placeholder="¿Qué vendiste?">
+													<button class="btn-add" onclick="registrarVenta()">REGISTRAR VENTA</button>
+												</div>
+												<div class="card">
+													<h2>Ventas de la Semana</h2>
+													<div id="listaMovimientos" class="historial"></div>
+													<button class="btn-daily" onclick="mostrarCierreDiario()">⚡ TERMINAR DÍA (ARQUEO)</button>
+													<button class="btn-close" onclick="realizarCierreSemanal()">📊 VER CIERRE SEMANAL</button>
+												</div>
+											</div>
+											<div id="app-grafica">
+												<div class="card">
+													<h1>Progreso Real 📈</h1>
+													<p style="text-align: center; font-size: 0.9rem; color: #64748b;">Ventas acumuladas por día</p>
+													<canvas id="miGrafica" style="width: 100%; height: 300px;"></canvas>
+													<div id="statusHoy" style="margin-top: 20px; text-align: center; padding: 10px; border-radius: 15px; background: #f0fdf4; border: 1px solid #bbf7d0;">
+														<span style="display:block; color:#16a34a; font-weight: bold;">Hoy has vendido:</span>
+														<span id="ventaHoyGrafica" style="font-size: 1.8rem; color: #15803d; font-weight: 800;">L0.00</span>
+													</div>
+													<button class="btn-add" onclick="volver()">VOLVER AL REGISTRO</button>
+												</div>
+											</div>
+											<div id="app-cierre">
+												<div class="card">
+													<h1>Cierre Semanal 📊</h1>
+													<div class="grid-resumen">
+														<div class="box cap">Capital
+															<br>
+																<span id="resCap">L0</span>
+															</div>
+															<div class="box gan">Ganancia Bruta
+																<br>
+																	<span id="resGan">L0</span>
+																</div>
+															</div>
+															<hr>
+																<div class="box aho" style="margin-bottom: 10px; width: 100%; box-sizing: border-box;">Ahorro Inversión (70%)
+																	<br>
+																		<span id="resAho">L0</span>
+																	</div>
+																	<div class="grid-resumen">
+																		<div class="box per">Gastos (30%)
+																			<br>
+																				<span id="resPer">L0</span>
+																			</div>
+																			<div class="box diez">Diezmo (10%)
+																				<br>
+																					<span id="resDiez">L0</span>
+																				</div>
+																			</div>
+																			<div style="text-align: center; margin-top: 15px; font-weight: bold;"> 
+            Libre para ti: 
+																				<br>
+																					<span id="resLibre" style="color: var(--success); font-size: 1.5rem;">L0</span>
+																				</div>
+																				<button class="btn-add" onclick="volver()">VOLVER</button>
+																				<button style="background:#ef4444; color:white; margin-top:15px; border-radius:12px; padding:15px; border:none; width:100%; font-weight:bold;" onclick="borrarTodo()">LIMPIAR SEMANA</button>
+																			</div>
+																		</div>
+																		<div id="modalDiario" class="modal">
+																			<div class="modal-content">
+																				<h2>Cierre de Hoy</h2>
+																				<p id="fechaDiario" style="color: var(--primary); font-weight: bold;"></p>
+																				<div style="background: #f8fafc; padding: 15px; border-radius: 15px; margin: 15px 0; text-align: left;">
+																					<p>💰 
+																						<b>Total:</b>
+																						<span id="diarioTotal" style="float:right">L0</span>
+																					</p>
+																					<p>🏦 
+																						<b>Capital:</b>
+																						<span id="diarioCap" style="float:right">L0</span>
+																					</p>
+																					<hr>
+																						<p>📈 
+																							<b>Ganancia:</b>
+																							<span id="diarioGan" style="float:right; color: var(--success); font-weight: bold;">L0</span>
+																						</p>
+																					</div>
+																					<button class="btn-add" onclick="cerrarModal()">ENTENDIDO ✅</button>
+																				</div>
+																			</div>
+																			<script> 
+    let ventas = JSON.parse(localStorage.getItem('ventas_vendedor_v3')) || []; 
+    let miChart = null; 
+ 
+    window.onload = () => { 
+        const fondoGuardado = localStorage.getItem('fondo_personalizado'); 
+        if(fondoGuardado) document.body.style.backgroundImage = `url(${fondoGuardado})`; 
+        actualizarLista(); 
+    }; 
+ 
+    function registrarVenta() { 
+        const total = parseFloat(document.getElementById('montoVenta').value); 
+        const costo = parseFloat(document.getElementById('costoVenta').value); 
+        const nota = document.getElementById('notaVenta').value || "Venta"; 
+        if (!total || !costo) return alert("Completa los montos"); 
+ 
+        const ahora = new Date(); 
+        const diaNombre = ahora.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); 
+        // Normalizamos el nombre del día para la gráfica 
+        const diaSemana = ahora.toLocaleDateString('es-ES', { weekday: 'long' }).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");  
+         
+        const nuevaVenta = {  
+            total, costo, ganancia: total - costo,  
+            nota, dia: diaNombre, diaSemana,  
+            fechaID: ahora.toDateString(),  
+            hora: ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: true })  
+        }; 
+ 
+        ventas.push(nuevaVenta); 
+        localStorage.setItem('ventas_vendedor_v3', JSON.stringify(ventas)); 
+        confetti({ particleCount: 40, spread: 50 }); 
+        document.getElementById('montoVenta').value = ""; document.getElementById('costoVenta').value = ""; document.getElementById('notaVenta').value = ""; 
+        actualizarLista(); 
+    } 
+ 
+    function verGrafica() { 
+        document.getElementById('app-registro').style.display = "none"; 
+        document.getElementById('app-cierre').style.display = "none"; 
+        document.getElementById('app-grafica').style.display = "block"; 
+ 
+        const diasMap = { "lunes": 0, "martes": 0, "miercoles": 0, "jueves": 0, "viernes": 0, "sabado": 0, "domingo": 0 }; 
+        const hoyTexto = new Date().toLocaleDateString('es-ES', { weekday: 'long' }).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); 
+ 
+        ventas.forEach(v => { 
+            if(diasMap.hasOwnProperty(v.diaSemana)) diasMap[v.diaSemana] += v.total; 
+        }); 
+ 
+        document.getElementById('ventaHoyGrafica').innerText = "L" + (diasMap[hoyTexto] || 0).toFixed(2); 
+ 
+        const ctx = document.getElementById('miGrafica').getContext('2d'); 
+        if(miChart) miChart.destroy(); 
+        miChart = new Chart(ctx, { 
+            type: 'line', 
+            data: { 
+                labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], 
+                datasets: [{ 
+                    label: 'Ventas (L)', 
+                    data: [diasMap.lunes, diasMap.martes, diasMap.miercoles, diasMap.jueves, diasMap.viernes, diasMap.sabado, diasMap.domingo], 
+                    borderColor: '#2563eb', 
+                    backgroundColor: 'rgba(37, 99, 235, 0.2)', 
+                    borderWidth: 4, 
+                    tension: 0.4, 
+                    fill: true, 
+                    pointRadius: 6, 
+                    pointBackgroundColor: '#2563eb' 
+                }] 
+            }, 
+            options: { 
+                responsive: true, 
+                plugins: { legend: { display: false } }, 
+                scales: { y: { beginAtZero: true, grid: { color: '#e2e8f0' } } } 
+            } 
+        }); 
+    } 
+ 
+    // Funciones de utilidad 
+    function actualizarLista() { 
+        const lista = document.getElementById('listaMovimientos'); 
+        lista.innerHTML = ""; let ultimoDia = ""; 
+        [...ventas].reverse().forEach((v) => { 
+            if (v.dia !== ultimoDia) { ultimoDia = v.dia; lista.innerHTML += `
+																				<div class="dia-separador">📅 ${v.dia}</div>`; } 
+            lista.innerHTML += `
+																				<div class="item-mov">
+																					<div class="info-venta">
+																						<span class="hora-texto">${v.hora}</span>
+																						<span>${v.nota}</span>
+																					</div>
+																					<span class="monto-pos">L${v.total.toFixed(2)}</span>
+																				</div>`; 
+        }); 
+    } 
+ 
+    function cambiarFondo(event) { 
+        const reader = new FileReader(); 
+        reader.onload = () => { document.body.style.backgroundImage = `url(${reader.result})`; localStorage.setItem('fondo_personalizado', reader.result); }; 
+        reader.readAsDataURL(event.target.files[0]); 
+    } 
+ 
+    function mostrarCierreDiario() { 
+        const hoyID = new Date().toDateString(); 
+        const hoy = ventas.filter(v => v.fechaID === hoyID); 
+        let t = 0, c = 0, g = 0; hoy.forEach(v => { t += v.total; c += v.costo; g += v.ganancia; }); 
+        document.getElementById('diarioTotal').innerText = "L" + t.toFixed(2); 
+        document.getElementById('diarioCap').innerText = "L" + c.toFixed(2); 
+        document.getElementById('diarioGan').innerText = "L" + g.toFixed(2); 
+        document.getElementById('modalDiario').style.display = "block"; 
+    } 
+ 
+    function realizarCierreSemanal() { 
+        let tCap = 0, tGan = 0; ventas.forEach(v => { tCap += v.costo; tGan += v.ganancia; }); 
+        const ahorro = tGan * 0.70; const misGastos = tGan * 0.30; const diezmo = misGastos * 0.10; 
+        document.getElementById('resCap').innerText = "L" + tCap.toFixed(2); 
+        document.getElementById('resGan').innerText = "L" + tGan.toFixed(2); 
+        document.getElementById('resAho').innerText = "L" + ahorro.toFixed(2); 
+        document.getElementById('resPer').innerText = "L" + misGastos.toFixed(2); 
+        document.getElementById('resDiez').innerText = "L" + diezmo.toFixed(2); 
+        document.getElementById('resLibre').innerText = "L" + (misGastos - diezmo).toFixed(2); 
+        document.getElementById('app-registro').style.display = "none"; document.getElementById('app-cierre').style.display = "block"; 
+    } 
+ 
+    function volver() { document.getElementById('app-registro').style.display = "block"; document.getElementById('app-grafica').style.display = "none"; document.getElementById('app-cierre').style.display = "none"; } 
+    function cerrarModal() { document.getElementById('modalDiario').style.display = "none"; } 
+    function borrarTodo() { if(confirm("¿Limpiar semana?")) { ventas = []; localStorage.removeItem('ventas_vendedor_v3'); actualizarLista(); volver(); } } 
+
+																			</script>
+																		</body>
+																	</html>
+																</p>
+															</body>
+														</html>
